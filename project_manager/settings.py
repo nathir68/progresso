@@ -79,12 +79,22 @@ WSGI_APPLICATION = 'project_manager.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+from django.core.exceptions import ImproperlyConfigured
+
+if os.environ.get('VERCEL') and not os.environ.get('DATABASE_URL'):
+    raise ImproperlyConfigured(
+        "DATABASE_URL environment variable is missing in this Vercel project. "
+        "Add DATABASE_URL in Vercel Project Settings -> Environment Variables and redeploy."
+    )
+
 DATABASES = {
     'default': dj_database_url.config(
         default='mysql://root:NatSah%230608@127.0.0.1:3306/kanban_db',
         conn_max_age=600
     )
 }
+# PyMySQL rejects 'ssl-mode' passed via Aiven URLs; remove it if present.
+DATABASES['default'].get('OPTIONS', {}).pop('ssl-mode', None)
 
 
 # Password validation
